@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151411">
+  <title>Dealer’s Curse — Google Play’de Aç</title>
+  <meta name="description" content="Dealer’s Curse oyununu Google Play’de aç ve indir.">
+  <meta property="og:title" content="Dealer’s Curse">
+  <meta property="og:description" content="Google Play’de oyna.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.png">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #151411; color: #f5f0e5; }
+    * { box-sizing: border-box; }
+    body { min-height: 100svh; margin: 0; display: grid; place-items: center; padding: 28px 22px; }
+    main { width: min(100%, 420px); text-align: center; }
+    h1 { margin: 0 0 20px; font-family: Georgia, serif; font-size: clamp(32px, 8vw, 44px); font-weight: 400; line-height: 1.15; }
+    p { color: #c5bfb1; line-height: 1.6; }
+    #status { min-height: 52px; margin-bottom: 26px; }
+    .open { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 16px 22px; border-radius: 8px; background: #dbc18b; color: #201b12; text-decoration: none; font-weight: 700; }
+    .open:hover { background: #ecd4a3; }
+    a:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+    .help { margin: 24px 0 12px; font-size: 14px; }
+    .web { color: #dbc18b; font-size: 14px; text-underline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Dealer’s Curse</h1>
+    <p id="status" role="status">Google Play açılıyor…<br>Açılmazsa aşağıdaki düğmeye dokun.</p>
+    <a class="open" id="open-play" href="https://play.google.com/store/apps/details?id=com.stroxastudio.dealerscurse">Google Play’de Aç</a>
+    <p class="help">Instagram içinde açılmazsa sağ üstteki menüden “Tarayıcıda aç” seçeneğini kullan.</p>
+    <a class="web" href="https://play.google.com/store/apps/details?id=com.stroxastudio.dealerscurse">Mağazayı tarayıcıda görüntüle</a>
+    <noscript><p>Google Play’i açmak için yukarıdaki düğmeye dokun.</p></noscript>
+  </main>
+  <script>
+    (() => {
+      const store = 'https://play.google.com/store/apps/details?id=com.stroxastudio.dealerscurse';
+      const android = /Android/i.test(navigator.userAgent);
+      const status = document.getElementById('status');
+      const button = document.getElementById('open-play');
+      const intent = (fallback) => 'intent://details?id=com.stroxastudio.dealerscurse#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end';
+      const showButton = () => { status.textContent = 'Oyunu indirmek için Google Play’de Aç düğmesine dokun.'; };
+
+      // The button is a user gesture; browsers may block an automatic app launch.
+      if (android) button.href = intent(store);
+
+      // An unresolved automatic intent returns here without redirecting again.
+      const fallback = new URL(location.href);
+      const manual = fallback.searchParams.get('manual') === '1';
+      fallback.searchParams.set('manual', '1');
+      if (manual) { showButton(); return; }
+
+      let launchTimer;
+      const cancelLaunch = () => {
+        clearTimeout(launchTimer);
+        showButton();
+      };
+      button.addEventListener('click', cancelLaunch);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cancelLaunch();
+      });
+      window.addEventListener('pagehide', cancelLaunch);
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) cancelLaunch();
+      });
+      launchTimer = setTimeout(() => {
+        if (document.hidden) return;
+        try { location.replace(android ? intent(fallback.href) : store); }
+        catch { showButton(); }
+      }, 150);
+      setTimeout(showButton, 1800);
+    })();
+  </script>
+</body>
+</html>
